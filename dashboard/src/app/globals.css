@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/* Flag emoji: Windows has no flag glyphs (shows "GB"), so a small self-hosted Twemoji font draws them.
+   It only covers the regional-indicator letters, so all other text falls through to Geist. */
+@font-face {
+  font-family: "Twemoji Country Flags";
+  src: url("/fonts/TwemojiCountryFlags.woff2") format("woff2");
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F;
+  font-display: swap;
+}
+
+@theme inline {
+  --font-sans: "Twemoji Country Flags", var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Light, Higgsfield-style tokens. Shared by every page; components use var(--…) so the theme lives here. */
+:root {
+  --canvas: #f5f4f0;        /* page background, warm off-white */
+  --surface: #ffffff;       /* cards */
+  --ink: #0c0c0d;           /* primary text */
+  --muted: #6b6b72;         /* secondary text */
+  --line: #e6e4de;          /* hairlines and borders */
+  --accent: #c8f031;        /* lime: primary actions and highlights (dark text on it) */
+  --accent-ink: #0c0c0d;
+  --hot: #ff5a1f;           /* "running a long time" badge */
+  --radius: 22px;
+  --shadow: 0 1px 2px rgba(12, 12, 13, 0.04), 0 10px 30px -12px rgba(12, 12, 13, 0.16);
+  --shadow-lift: 0 2px 4px rgba(12, 12, 13, 0.05), 0 22px 44px -18px rgba(12, 12, 13, 0.28);
+  --track: #efede7;         /* empty part of bars and meters */
+
+  /* Redesign tokens (additive; the values above stay frozen for the Scouted-ads section). */
+  --ink-2: #3a3a40;         /* chart marks, strong secondary text */
+  --rule: #ecebe6;          /* inner hairlines and dividers */
+  --grid: #efeee9;          /* chart gridlines */
+  --surface-2: #fafaf8;     /* insets inside a panel */
+  --panel-radius: 14px;
+  --data-1: #2a6fdb;        /* blue: the one emphasis mark in single-series charts */
+  --data-2: #d9702a;        /* orange */
+  --data-3: #1f9e89;        /* teal */
+  --data-4: #7d3c64;        /* plum */
+  --data-other: #a8a49b;    /* neutral: "other" or unknown */
+  --danger: #b42318;        /* errors and failed states (text and status dots only) */
+  --hover-line: rgba(12, 12, 13, 0.2); /* border on hover; nothing lifts */
+}
+
+body {
+  font-family: "Twemoji Country Flags", var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+@layer components {
+  /* Small uppercase label with wide tracking. Kept only for AdExplorer; use .label everywhere else. */
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Sentence-case label: 12px / 500 / muted, no tracking. */
+  .label {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  /* Flag emoji render as letter pairs on Windows; a fixed slot keeps rows aligned either way. */
+  .flag {
+    display: inline-flex;
+    min-width: 1.6em;
+    flex-shrink: 0;
+    justify-content: center;
+    font-size: 0.95em;
+    line-height: 1;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

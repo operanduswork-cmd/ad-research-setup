@@ -1,0 +1,193 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Ad research setup: the full guide</title><style>/*FONTS*/
+/*CSS*/
+ul{list-style:none;margin-left:1mm} ul li{padding-left:5mm;position:relative} ul li::before{content:"\2192";position:absolute;left:0;color:var(--muted)}
+ol{list-style:none;counter-reset:n;margin-left:1mm} ol>li{counter-increment:n;padding-left:6mm;position:relative} ol>li::before{content:counter(n) "-";position:absolute;left:0;font-weight:600;color:var(--ink)}
+.toc td:first-child{width:10%} td code{white-space:nowrap}
+pre{break-inside:avoid}
+.cover .mark{top:0}
+</style></head><body>
+
+<div class="cover">
+  <svg class="mark" aria-label="Abhinav Mukala" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="32" y1="12" x2="32" y2="52"><stop offset="0" stop-color="#F79A3F"/><stop offset=".45" stop-color="#EB5702"/><stop offset="1" stop-color="#A8430A"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><path d="M17 49 L32 15 L47 49" fill="none" stroke="#F2EDE6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M23.5 38.5 L40.5 38.5" fill="none" stroke="#F2EDE6" stroke-width="8" stroke-linecap="round"/></svg>
+  <h1>The ad research setup, <em>end to end.</em></h1>
+  <p class="lede">How I find the video ads that keep running in Meta's Ad Library for any trade and city, break the best ones down shot by shot, and remake one for a brand.</p>
+  <p class="sub">The whole setup from the walkthrough video: the pipeline, the dashboard, what it costs, how to run your first campaign, how to change it, and what it does not do yet.</p>
+  <div class="meta">Prepared by Abhinav Mukala<span>December 2026</span></div>
+  <p class="sub" style="margin-top:14mm">Built on <b>rea-video</b> by JuneYaooo (github.com/JuneYaooo/rea-video, Apache License 2.0), the open-source tool that does the shot-by-shot reverse engineering. Full credit in section 9.</p>
+</div>
+
+<h2><span class="n">0</span>What is in this guide</h2>
+<table class="toc"><thead><tr><th>#</th><th>Section</th><th>You will learn</th></tr></thead><tbody>
+<tr><td>1</td><td><b>What it does</b></td><td>The eight steps from "plumber in Leeds" to a remade video</td></tr>
+<tr><td>2</td><td><b>What is in the repo</b></td><td>The two halves and how they talk to each other</td></tr>
+<tr><td>3</td><td><b>Accounts and keys</b></td><td>Every account you need and where each key goes</td></tr>
+<tr><td>4</td><td><b>What a run costs</b></td><td>Measured costs and estimates, labelled as such</td></tr>
+<tr><td>5</td><td><b>Setup</b></td><td>Install, database, dashboard, cloud worker</td></tr>
+<tr><td>6</td><td><b>Your first campaign</b></td><td>Brand kit, scout, breakdown, remake</td></tr>
+<tr><td>7</td><td><b>Fork it</b></td><td>Where to change search, ranking, models, look and limits</td></tr>
+<tr><td>8</td><td><b>Honest limits</b></td><td>What the data can't tell you and what is broken today</td></tr>
+<tr><td>9</td><td><b>Credit and licence</b></td><td>rea-video, what we changed, licences</td></tr>
+</tbody></table>
+<p class="muted">Who this is for: a marketing person who is happy to copy commands into a terminal. You don't need to write code to run it. You need to read a little to change it.</p>
+
+<h2><span class="n">1</span>What it does, end to end</h2>
+<p>You give it a trade and an area, for example "office cleaning, Leeds, UK", plus a short description of the ad you want to make. It gives back a ranked shortlist of real video ads that other businesses keep paying to run, each one broken down shot by shot, sorted into what to copy, and a remake of one in your brand.</p>
+<table><thead><tr><th style="width:24%">Step</th><th>What happens</th></tr></thead><tbody>
+<tr><td><b>1- Profile</b></td><td>Claude reads the campaign and the brand kit and writes a search profile: what the service is, who the customer is, 12-15 search phrases, a few known brands, what counts as a match and what doesn't.</td></tr>
+<tr><td><b>2- Search Meta's Ad Library</b></td><td>An Apify scraper searches the public Ad Library for active video ads with those exact phrases, first in your home country, then abroad (Ireland, US, Australia and Canada by default). Each search has its own dollar cap.</td></tr>
+<tr><td><b>3- Drop non-fits</b></td><td>Code drops duplicates, ads without video, template ads and article or job-board pages. Then Claude reads the text of every ad (in batches of 60) and scores how closely it matches your trade, 0 to 3. Anything under 2 is out.</td></tr>
+<tr><td><b>4- Snowball</b></td><td>The advertisers with the strongest passing ads get their other active ads pulled too, because a business that runs one good ad often runs several.</td></tr>
+<tr><td><b>5- Rank by days running and versions</b></td><td>Every ad gets a "proof" score from how long it has run (capped at a year), how many versions of it exist and how many ads the page runs at once. A shortlist is built from match first, then proof, with slots kept for home-market ads and at most 2 ads per advertiser.</td></tr>
+<tr><td><b>6- Watch the strongest</b></td><td>The shortlisted videos are downloaded and those from 8 to 90 seconds long are watched. The pipeline pulls a 9-frame strip and a transcript, and Claude watches them against the ad you want, scoring relevance, hook, offer, call to action, production, how well it works muted, honesty risk and fit, each 0 to 5.</td></tr>
+<tr><td><b>7- Sort</b></td><td>Each watched ad lands in one list: <b>Remake</b> (fits your ad, works muted, 60 s or shorter, low honesty risk), <b>Steal the hook</b> (strong opening), or <b>Steal the look</b> (strong production), or is skipped with a reason. One ad per advertiser across all three lists.</td></tr>
+<tr><td><b>8- Remake one</b></td><td>In the dashboard you move an ad to the Ad Wizard. rea-video breaks it into shots, Claude reviews the breakdown, then rewrites the script and plans each shot for your brand kit. "Make the video" then generates the AI shots on Higgsfield and assembles them with title cards and captions into a finished video plus post copy.</td></tr>
+</tbody></table>
+<p class="source">Ranking: proof = 50% days running, 30% versions, 20% live ads on the page. Final score = 30% fit, 25% proof, 25% hook/offer/CTA/production, 15% works muted, 5% call-to-action fits the objective. Code: pipeline/remaker/judge.py.</p>
+
+<h2><span class="n">2</span>What is in the repo</h2>
+<table><thead><tr><th style="width:26%">Folder</th><th>What it is</th></tr></thead><tbody>
+<tr><td><b>pipeline/remaker/</b></td><td>The Python pipeline: search, filter, judge, rank (<code>discover.py</code>, <code>judge.py</code>), the remake steps (<code>review.py</code>, <code>rewrite.py</code>, <code>plan.py</code>, <code>swap.py</code>, <code>captions.py</code>, <code>generate.py</code>, <code>assemble.py</code>), the job worker and the sync to the dashboard.</td></tr>
+<tr><td><b>pipeline/modal_app.py</b></td><td>The cloud worker on Modal: a trigger the dashboard calls, the scout and remake jobs, and a private media store for the dashboard's videos and frames.</td></tr>
+<tr><td><b>pipeline/brands/</b></td><td>Brand kits. One demo kit is included (a made-up cleaning company).</td></tr>
+<tr><td><b>pipeline/campaigns/</b></td><td>Campaign files. One example is included. Each scout also writes a work folder here with the downloaded ads; that folder is never committed.</td></tr>
+<tr><td><b>dashboard/</b></td><td>The Next.js web app: Campaigns, Ad Wizard, Library, Brand kits. It stores everything in Postgres and starts jobs on Modal.</td></tr>
+<tr><td><b>pipeline/vendor/rea-video</b></td><td>Not included. You clone JuneYaooo's rea-video here during setup (section 5).</td></tr>
+</tbody></table>
+<p>How the halves talk: the dashboard writes a row to the database and POSTs to the Modal trigger. Modal runs the pipeline, then pushes results back into the same database and media store. The dashboard polls every 8 seconds while something is running.</p>
+
+<h2><span class="n">3</span>Accounts and keys</h2>
+<p class="muted">You need no Meta account: the Ad Library is public and is read through Apify. Values below are placeholders. Keep real keys in <code>.env</code> files (never committed) and in each service's secret store.</p>
+<table><thead><tr><th style="width:18%">Account</th><th style="width:30%">Gives you</th><th>Where it goes</th></tr></thead><tbody>
+<tr><td><b>Apify</b></td><td><code>APIFY_KEY</code></td><td>pipeline <code>.env</code>, Modal secret. Free plan has $5 of credit a month. Actor: <code>curious_coder~facebook-ads-library-scraper</code>.</td></tr>
+<tr><td><b>Anthropic</b></td><td><code>ANTHROPIC_API_KEY</code></td><td>Modal secret (the cloud uses the API). On a laptop you can use a Claude subscription and the <code>claude</code> command line instead, with no key. Set a monthly limit in the Anthropic console.</td></tr>
+<tr><td><b>Higgsfield</b></td><td><code>HIGGSFIELD_API_KEY</code> (one <code>id:secret</code> value)</td><td>pipeline <code>.env</code>, Modal secret. Also set <code>HIGGSFIELD_SPEND_CAP</code> (dollars); unset or 0 means nothing is ever spent.</td></tr>
+<tr><td><b>Modal</b></td><td>CLI login, the trigger URL, the media URL</td><td>You invent <code>MODAL_TRIGGER_TOKEN</code> and <code>MEDIA_TOKEN</code> (long random strings) and put each in the Modal secret, the Vercel env and the dashboard <code>.env.local</code>.</td></tr>
+<tr><td><b>Neon Postgres</b></td><td><code>DATABASE_URL</code>, <code>DATABASE_URL_UNPOOLED</code></td><td>Easiest through Vercel's Marketplace. Vercel env, dashboard <code>.env.local</code>, Modal secret.</td></tr>
+<tr><td><b>Vercel</b></td><td>Hosting, <code>BLOB_READ_WRITE_TOKEN</code></td><td>Hobby plan is enough. Create a Blob store: the sync step needs its token even when files go to the Modal media store.</td></tr>
+<tr><td><b>GitHub</b></td><td>Your fork</td><td>Vercel deploys the dashboard from it.</td></tr>
+<tr><td><b>You choose</b></td><td><code>DASHBOARD_PASSWORD</code></td><td>Vercel env and <code>.env.local</code>. One shared password; there are no user accounts.</td></tr>
+</tbody></table>
+<p class="source">Optional and unused by default: a Cloudflare R2 media store (<code>dashboard/media-worker</code>). Full lists with comments: <code>pipeline/.env.example</code> and <code>dashboard/.env.example</code>.</p>
+
+<h2><span class="n">4</span>What a run costs</h2>
+<div class="stats"><div class="stat"><div class="v">$0.44</div><div class="k">Apify for one scout of 585 ads (measured, Leeds office cleaning)</div></div><div class="stat"><div class="v hot">$1.19</div><div class="k">Higgsfield for a 30 s remake with 3 AI shots and title cards (measured)</div></div><div class="stat"><div class="v">$0</div><div class="k">extra Claude cost when it runs on a laptop with a Claude subscription</div></div></div>
+<table><thead><tr><th style="width:30%">Item</th><th style="width:22%">Cost</th><th>Measured or estimate</th></tr></thead><tbody>
+<tr><td><b>Scout, Apify</b></td><td>about $0.45-0.49</td><td>$0.00075 per ad found; a scout finds about 600. Measured $0.44 on the Apify meter for 585 ads. The search steps are capped at $0.48 in total.</td></tr>
+<tr><td><b>Backfill, Apify</b></td><td>up to $0.15</td><td>Fresh video links for relevant ads that weren't watched; runs after every dashboard scout, from the same campaign cap. At the default $0.50 cap it only gets what is left, so set $0.60 or more for a full backfill. Leeds measured about $0.10 (about $0.54 in total).</td></tr>
+<tr><td><b>Scout, Claude in the cloud</b></td><td>about $0.70-0.90</td><td><b>Estimate</b>, from token counts at list prices across 5 cloud scouts. On a laptop with a subscription it is $0 extra.</td></tr>
+<tr><td><b>Breakdown (Move to Ad Wizard)</b></td><td>Claude only</td><td>No Higgsfield spend. In the cloud, a few Claude calls (review, rewrite, plan). Not measured separately.</td></tr>
+<tr><td><b>Remake, 30 s</b></td><td>$1.19</td><td>Measured: 3 start frames at $0.04 (Qwen Image 3) and 3 five-second clips at $0.357 (Kling 3.0, 720p, $0.0714 a second). The other 2 shots were free title cards. Claude cost excluded (it ran on a subscription).</td></tr>
+<tr><td><b>Modal compute</b></td><td>not measured</td><td>Jobs use 4 CPUs and 8 GB for the length of the run. Nothing runs on a timer. Check Modal's pricing page for its free monthly credit.</td></tr>
+<tr><td><b>Hosting</b></td><td>$0 on free tiers</td><td>Vercel Hobby, Neon free and Vercel Blob (1 GB on Hobby). Ad videos are stored as small 480p copies to stay under that.</td></tr>
+</tbody></table>
+<p class="source">Prices are what I paid in November and December 2026. Providers change them; the pipeline asks Higgsfield for a free price quote before every paid shot.</p>
+
+<h2 class="break"><span class="n">5</span>Setup</h2>
+<p class="muted">Tested on Windows with Git Bash; macOS and Linux work the same. You need Python 3.12, Node.js 22, ffmpeg and ffprobe on your PATH, and git. The first run downloads about 400 MB of speech and audio models.</p>
+<h3>1- Get the code and rea-video</h3>
+<pre>git clone https://github.com/&lt;you&gt;/ad-research-setup.git
+cd ad-research-setup/pipeline
+git clone https://github.com/JuneYaooo/rea-video.git vendor/rea-video
+git -C vendor/rea-video checkout ebe853e330d63719a1f91754f789647c515eac19
+python -m venv .venv &amp;&amp; source .venv/Scripts/activate     # macOS/Linux: .venv/bin/activate
+pip install -e "vendor/rea-video[ocr,asr]"
+pip uninstall -y opencv-python &amp;&amp; pip install --force-reinstall --no-deps "opencv-python-headless&gt;=4.8,&lt;5"
+pip install -r requirements.txt
+cp .env.example .env        # then fill in your keys; leave unused lines empty
+python -m remaker --help</pre>
+<p>The commit above is the rea-video version this was built and tested on. Newer versions will probably work, but that one is known to.</p>
+
+<h3>2- Database and dashboard</h3>
+<pre>cd ../dashboard
+npm ci
+cp .env.example .env.local   # database, password, Blob token, Modal trigger URL and token
+npm run db:push              # creates the tables (it applies schema changes without asking)
+npm run dev                  # http://localhost:3000, sign in with DASHBOARD_PASSWORD</pre>
+<p>Without <code>MODAL_TRIGGER_URL</code> and <code>MODAL_TRIGGER_TOKEN</code>, jobs started from the dashboard wait for the laptop runner. To type-check the dashboard, run <code>npx next typegen</code> first.</p>
+<p>To put it online, import your fork into Vercel, set the <b>Root Directory</b> to <code>dashboard</code>, and add the same env values in the project settings. Every push to <code>main</code> then deploys.</p>
+<p>To change the name in the header and the browser tab, edit <code>dashboard/src/app/layout.tsx</code>; the tab icon is <code>dashboard/src/app/icon.png</code>.</p>
+
+<section class="keep">
+<h3>3- The cloud worker (Modal)</h3>
+<pre>modal token new
+modal secret create rea-secrets \
+  ANTHROPIC_API_KEY=... HIGGSFIELD_API_KEY=... HIGGSFIELD_SPEND_CAP=5 APIFY_KEY=... \
+  DATABASE_URL=... BLOB_READ_WRITE_TOKEN=... MODAL_TRIGGER_TOKEN=...
+MSYS_NO_PATHCONV=1 modal deploy modal_app.py   # MSYS_NO_PATHCONV only matters in Git Bash</pre>
+<p>The deploy prints two web addresses. The <b>trigger</b> one becomes <code>MODAL_TRIGGER_URL</code> in Vercel. Add it and <code>MODAL_TRIGGER_TOKEN</code> to Vercel and redeploy the dashboard. That is enough: files then live in Vercel Blob.</p>
+<p>Optional private media store: the <b>media</b> address from the deploy becomes <code>MEDIA_URL</code>. Re-run the same <code>modal secret create rea-secrets --force ...</code> with every key plus <code>MEDIA_URL</code> and <code>MEDIA_TOKEN</code> (it replaces the whole secret), and add both to Vercel and <code>.env.local</code>. Don't set a placeholder <code>MEDIA_URL</code>: once set, uploads go there.</p>
+<p>The deploy copies a few dashboard files into the worker image (the sync script and the database schema). If you change those, deploy Modal again.</p>
+</section>
+<div class="callout"><b>Set your spending limits before the first run.</b> <code>HIGGSFIELD_SPEND_CAP</code> is a hard ceiling across all remakes (it reads a ledger, <code>spend.json</code>, kept on the Modal volume). Each campaign also has an Apify cap (default $0.50) and an auto-approve limit for remakes (default $2; above it the dashboard asks "Approve $X").</div>
+
+<h2><span class="n">6</span>Your first campaign</h2>
+<h3>1- Make a brand kit</h3>
+<p>In the dashboard go to <b>Brand kits</b>, then <b>Add brand</b>. Fill in the name, niche, country, website, tagline, the product with its offer and call to action, three colours, tone, proof facts, words to use and avoid, and do's and don'ts, then upload a logo. Proof facts and the offer are the only claims the rewrite is allowed to make. <b>Avoid words</b> are checked in code: Claude gets one round to fix them, and anything left is flagged in the plan.</p>
+<p class="muted">The same kit as a file: <code>pipeline/brands/demo-cleaning/brand.json</code>. People in a kit are only used if they are marked as consenting.</p>
+<div class="callout"><b>Kits live in two places.</b> The cloud worker uses kits stored in the dashboard; command-line scouts use kits in <code>pipeline/brands/</code>. If you scout from the command line and then use the dashboard, create the same kit in Brand kits with the same id (for the demo: <code>demo-cleaning</code>). A logo uploaded in the dashboard shows there but is not yet used in rendered videos (known bug: the upload doesn't set the kit's logo path).</div>
+<h3>2- Scout</h3>
+<p><b>Campaigns</b>, then <b>New campaign</b>. Pick the brand kit, write the niche ("office and commercial cleaning"), add keywords, pick the home country, an optional city and the other markets, and describe the ad you want (offer, style, angle). <b>Start scouting</b> queues it and starts the cloud worker. It takes about 15-25 minutes; the page updates itself.</p>
+<p>From the command line instead (laptop, with your own Claude login):</p>
+<pre>python -m remaker discover campaigns/example-office-cleaning.json    # search, filter, watch, rank
+python -m remaker backfill campaigns/example-office-cleaning.json    # add the relevant ads it didn't watch
+python -m remaker sync-campaign campaigns/example-office-cleaning.json  # push to the dashboard</pre>
+<p><code>sync-campaign</code> needs <code>dashboard/.env.local</code> (with <code>npm ci</code> done), or <code>DATABASE_URL</code> and <code>BLOB_READ_WRITE_TOKEN</code> in <code>pipeline/.env</code>. Each scout also writes <code>report.html</code> in its work folder: the three lists, the stats and what counted as a match.</p>
+<h3>3- Read the results</h3>
+<p>The campaign page shows the funnel (scanned, relevant, watched, sorted), charts of days running and advertisers, and every ad in a grid or gallery. Hover plays the video; click opens the scorecard with Claude's reasons. Filter, sort and group by list, market or score.</p>
+<h3>4- Break one down (free of Higgsfield costs)</h3>
+<p>On an ad, click <b>Move to Ad Wizard</b>. The worker downloads it, rea-video splits it into shots, Claude checks the breakdown, then rewrites the script for your brand and plans every shot. The Wizard page shows the original shot by shot next to your version, with on-screen text and a shot plan.</p>
+<h3>5- Make the video</h3>
+<p><b>Make the video</b> writes image and video prompts per shot and the captions, gets a price, then either starts (under the auto-approve limit) or asks you to approve. It generates a start frame and a clip for each filmed shot, draws title cards in your colours, adds captions and gives you <code>final.mp4</code> (no sound) plus post copy. <b>Read section 8 first: this button is broken today.</b></p>
+
+<h2><span class="n">7</span>Fork it: where to change things</h2>
+<table><thead><tr><th style="width:30%">To change</th><th>Edit</th></tr></thead><tbody>
+<tr><td><b>What to search</b></td><td>The campaign file: <code>keywords</code>, <code>country</code>, <code>markets</code>, <code>city</code>, <code>per_keyword</code>, <code>max_keywords</code>, <code>abroad_keywords</code>, <code>snowball_pages</code>, <code>watch</code>, <code>home_watch</code>, <code>min_seconds</code>/<code>max_seconds</code>, <code>ad_wanted</code>, <code>objective</code>.</td></tr>
+<tr><td><b>Spending per scout</b></td><td><code>apify_cap_usd</code> in the campaign; step caps in <code>discover()</code> in <code>remaker/discover.py</code>; dashboard defaults in <code>dashboard/src/lib/scout.ts</code> (<code>APIFY_CAP</code>, <code>AUTO_APPROVE</code>).</td></tr>
+<tr><td><b>What counts as a fit</b></td><td><code>remaker/judge.py</code>: <code>PROFILE_PROMPT</code>, <code>hard_filter</code> and <code>ARBITRAGE</code> (pages to drop), <code>TEXT_PROMPT</code>.</td></tr>
+<tr><td><b>How ads are judged and ranked</b></td><td><code>judge.py</code>: <code>WATCH_PROMPT</code> (the scorecard), <code>proof</code>, <code>score</code> (the weights), <code>rank</code> (the rules for Remake / Steal the hook / Steal the look).</td></tr>
+<tr><td><b>Claude models</b></td><td><code>API_MODELS</code> in <code>remaker/claude.py</code>; the scout's models in <code>text_judge</code> and <code>watch_judge</code> (<code>judge.py</code>); remake steps take <code>--model</code> and <code>--effort</code>, defaults in <code>review.py</code>, <code>rewrite.py</code>, <code>plan.py</code>, <code>swap.py</code>, <code>captions.py</code>. <code>REMAKER_BRAIN</code>=<code>subscription</code> (laptop) or <code>api</code>.</td></tr>
+<tr><td><b>Image and video models</b></td><td><code>IMAGE</code> in <code>generate.py</code>; <code>KLING</code> and <code>SEEDANCE</code> in <code>higgsfield.py</code>. The dashboard worker always uses Kling (<code>worker.py</code>). <code>generate --video seedance</code> makes Seedance clips, but <code>assemble</code> only picks up Kling clips, so add a <code>--video</code> option there first.</td></tr>
+<tr><td><b>Captions and post copy</b></td><td><code>captions.py</code> (word limits, rule checks).</td></tr>
+<tr><td><b>Look of the video</b></td><td><code>assemble.py</code> (cards, caption bar, sizes); fonts in <code>remaker/fonts</code>. Colours come from the kit: first colour for card backgrounds and the caption bar, second for text (logo cards swap them).</td></tr>
+<tr><td><b>Dashboard name, login, storage</b></td><td><code>dashboard/src/app/layout.tsx</code>; <code>src/proxy.ts</code> and <code>src/lib/auth.ts</code>; <code>src/lib/media.ts</code> and the <code>media</code> function in <code>modal_app.py</code>.</td></tr>
+<tr><td><b>Database tables</b></td><td><code>dashboard/src/db/schema.ts</code>, then <code>npm run db:push</code>.</td></tr>
+</tbody></table>
+<p class="muted">Each command has help: <code>python -m remaker &lt;command&gt; --help</code>. The pipeline's own tests are in <code>remaker/tests</code>; the dashboard's in <code>src/lib/*.test.ts</code> (<code>npx tsx --test src/lib/*.test.ts</code>).</p>
+
+<h2 class="break"><span class="n">8</span>Honest limits</h2>
+<h3>What the data can't tell you</h3>
+<ul>
+<li><b>Meta shows no performance data for ordinary ads.</b> No spend, no reach, no clicks, no results. (It shows reach only for ads shown in the EU, and spend only for political ads.)</li>
+<li><b>Days running is a clue, not proof.</b> Businesses usually stop ads that lose money, so an ad running for 900 days probably works. But it may also be forgotten, run on a tiny budget, or be kept for brand reasons. The same goes for many versions: it can mean testing, not winning.</li>
+<li><b>Relevance is Claude's judgement.</b> It is usually right and it shows its reasons, but check the shortlist yourself before you copy anything.</li>
+<li><b>The Ad Library only shows active ads</b> at the time of the search, and links to videos expire after a while.</li>
+</ul>
+<h3>What "Make the video" does today, and doesn't</h3>
+<ul>
+<li><b>It stops at the price check and spends nothing on Higgsfield.</b> Higgsfield changed the wording of the Kling price (it now says "720p: audio off (sound=off): $0.0714" instead of "720p: $0.0714"). <code>estimate()</code> in <code>higgsfield.py</code> no longer finds the number, and the worker refuses to guess: the job fails with "No price for shot_001; refusing to guess."</li>
+<li><b>The Claude steps before it do run</b> (prompts, captions, plan), so in the cloud the first try costs a few Claude calls; retries mostly reuse them.</li>
+<li><b>The fix</b> is to make the price pattern in <code>estimate()</code> accept that wording; the actual price is unchanged. The remake itself worked end to end on 17 November 2026: that is the $1.19 video above.</li>
+<li><b>When it works,</b> the video has no music and no voice, by design. Music needs a licensed track (<code>assemble</code> takes <code>--music</code> from the command line only).</li>
+</ul>
+<h3>Other rough edges</h3>
+<ul>
+<li><b>Laptop-only parts.</b> The <code>subscription</code> brain needs the <code>claude</code> command line logged in on your machine. The laptop runner (<code>python -m remaker runner</code>) works only while a terminal keeps it open. Some screens still say "waiting for the laptop runner" even when the cloud worker is connected.</li>
+<li><b>One shared password,</b> no user accounts and no sign-out button. With the media store on, media links are signed and last 6 hours; anyone with a link can open that file until then.</li>
+<li><b>No way out of a stuck queued job</b> in the dashboard. Retry only works on failed jobs, or on running jobs that have been silent for 100 minutes. A scout stuck in "running" can't be retried from the dashboard.</li>
+<li><b>Brand kit edits after the first rewrite</b> change colours, logo and name in the video, but not the script or captions, which reuse the stored rewrite. Delete <code>rewrite.json</code>, <code>captions.json</code> and <code>gen_prompts.json</code> in the job folder to redo them (in the cloud: <code>modal volume rm rea-data /runs/&lt;job&gt;/&lt;file&gt;</code>).</li>
+<li><b>The kit's fonts are not used</b> for rendering. Cards and captions always use the bundled Poppins.</li>
+<li><b>The Download button on a finished ad</b> may open the video instead of saving it when the media store is on; the Library page's download works.</li>
+<li><b>Uploads in the dashboard are limited to 4 MB,</b> and people uploaded there are not yet passed to the kit used for rendering.</li>
+<li><b>Use it within Meta's and Apify's terms,</b> and don't republish other businesses' ads. Remakes copy structure and ideas, with your own footage, claims and brand.</li>
+</ul>
+
+<h2><span class="n">9</span>Credit and licence</h2>
+<p>The shot-by-shot reverse engineering comes from <b>rea-video</b> by <b>JuneYaooo</b>: <a href="https://github.com/JuneYaooo/rea-video">github.com/JuneYaooo/rea-video</a>, Apache License 2.0, about 18,000 stars on GitHub. It splits a video into shots and tells you whether each one was filmed, AI-generated or made in code, and how to remake it. Thank you to JuneYaooo and its contributors.</p>
+<table><thead><tr><th style="width:30%">Part</th><th>Who made it, and what changed</th></tr></thead><tbody>
+<tr><td><b>rea-video</b></td><td>JuneYaooo. <b>Used unmodified</b>, pinned to commit <code>ebe853e</code>, cloned during setup, not copied into this repo. The pipeline calls its <code>decompose</code>, <code>review</code> and <code>apply-review</code> commands and its speech transcription.</td></tr>
+<tr><td><b>Added on top</b></td><td>The Ad Library scout (search, filter, judge, rank, sort), Claude review, rewrite and shot plan for a brand kit, Higgsfield generation with a spend cap, video assembly with cards and captions, the Modal cloud worker and the dashboard.</td></tr>
+<tr><td><b>Licence</b></td><td>Everything in this repo is released under the Apache License 2.0 (<code>LICENSE</code>). rea-video's notice is kept in <code>NOTICE</code>.</td></tr>
+<tr><td><b>Fonts</b></td><td>Poppins, SIL Open Font License (<code>pipeline/remaker/fonts/OFL.txt</code>).</td></tr>
+</tbody></table>
+
+</body></html>

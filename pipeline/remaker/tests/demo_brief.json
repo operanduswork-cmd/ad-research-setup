@@ -1,0 +1,18 @@
+{
+  "business_name": "DEMO Cleaning Co",
+  "country": "UK",
+  "service": "office and commercial cleaning",
+  "offer": "DEMO DATA: free first clean for new office contracts",
+  "proof": [
+    "DEMO DATA: the same cleaner visits every time",
+    "DEMO DATA: all staff are DBS-checked and fully insured",
+    "DEMO DATA: cleans offices across Leeds"
+  ],
+  "cta": "Book a free quote",
+  "website": "example.co.uk",
+  "phone": "",
+  "colours": ["#0E7C66", "#F4F1EA"],
+  "logo_path": "",
+  "photos": [],
+  "demo": true
+}

@@ -1,0 +1,16 @@
+Ad research setup
+Copyright 2026 Abhinav Mukala
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product is built on rea-video (https://github.com/JuneYaooo/rea-video),
+used unmodified at commit ebe853e330d63719a1f91754f789647c515eac19 and
+installed separately during setup. rea-video's NOTICE file reads:
+
+    rea-video
+    Copyright 2026 JuneYaooo
+
+    Licensed under the Apache License, Version 2.0.
+
+The Poppins fonts in pipeline/remaker/fonts are licensed under the
+SIL Open Font License 1.1 (pipeline/remaker/fonts/OFL.txt).

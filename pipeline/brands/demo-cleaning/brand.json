@@ -1,0 +1,63 @@
+{
+  "slug": "demo-cleaning",
+  "demo": true,
+  "identity": {
+    "name": "Brightline Cleaning",
+    "country": "UK",
+    "website": "example.co.uk",
+    "phone": "",
+    "tagline": "Clean offices, same friendly face",
+    "niche": "commercial cleaning"
+  },
+  "look": {
+    "logo": "assets/logo/logo.svg",
+    "colours": [
+      "#0E7C66",
+      "#F4F1EA",
+      "#1D1D1F"
+    ],
+    "fonts": {
+      "headline": "Poppins Bold",
+      "body": "Inter"
+    },
+    "caption_style": "Bold rounded sans-serif, cream text on a solid green bar; key words highlighted in green on cream",
+    "do": [
+      "Lots of white space",
+      "Real staff in uniform"
+    ],
+    "dont": [
+      "Stock photos of people who don't work here",
+      "Competitor logos"
+    ]
+  },
+  "voice": {
+    "tone": "Friendly, plain-spoken, reassuring",
+    "spelling": "UK",
+    "use_words": [
+      "reliable",
+      "same cleaner",
+      "spotless"
+    ],
+    "avoid_words": [
+      "cheap",
+      "best in the world"
+    ]
+  },
+  "products": [
+    {
+      "id": "office-cleaning",
+      "name": "Office cleaning",
+      "service": "office and commercial cleaning",
+      "offer": "DEMO DATA: free first clean for new office contracts",
+      "cta": "Book a free quote",
+      "photos": []
+    }
+  ],
+  "people": [],
+  "proof": [
+    "DEMO DATA: the same cleaner visits every time",
+    "DEMO DATA: all staff are DBS-checked and fully insured",
+    "DEMO DATA: cleans offices across Leeds"
+  ],
+  "assets": []
+}

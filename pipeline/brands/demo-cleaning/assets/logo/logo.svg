@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" width="360" height="96">
+  <rect x="4" y="12" width="72" height="72" rx="18" fill="#0E7C66"/>
+  <path d="M24 50 l12 12 l22 -26" fill="none" stroke="#F4F1EA" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="92" y="50" font-family="Poppins, Arial, sans-serif" font-weight="700" font-size="30" fill="#1D1D1F">Brightline Cleaning</text>
+  <text x="93" y="76" font-family="Inter, Arial, sans-serif" font-size="15" fill="#0E7C66">Clean offices, same friendly face</text>
+</svg>

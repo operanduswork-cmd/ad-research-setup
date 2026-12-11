@@ -1,0 +1,7 @@
+# What the remaker pipeline needs on top of rea-video.
+# rea-video itself is installed separately (cloned into pipeline/vendor/rea-video, see README).
+anthropic>=2.12          # only used when REMAKER_BRAIN=api
+psycopg[binary]>=3.3     # job queue in the shared Neon Postgres
+Pillow>=10               # frames, captions, contact sheets
+fastapi[standard]        # Modal web endpoints (brings starlette)
+modal                    # to deploy and run modal_app.py

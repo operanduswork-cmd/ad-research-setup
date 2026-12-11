@@ -1,0 +1,10 @@
+{
+  // The dashboard's media store: a private R2 bucket behind this Worker (deploy: npx wrangler deploy).
+  "name": "rea-media",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "account_id": "YOUR_CLOUDFLARE_ACCOUNT_ID",
+  "workers_dev": true,
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "YOUR_R2_BUCKET_NAME" }]
+  // secret: MEDIA_TOKEN (npx wrangler secret put MEDIA_TOKEN) - bearer for writes, HMAC key for signed reads
+}

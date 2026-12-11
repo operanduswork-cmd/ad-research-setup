@@ -1,0 +1,26 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+
+# node / next / vercel
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo
+
+# pipeline work (upstream clone, runs, downloaded ads, ledgers)
+pipeline/vendor/
+pipeline/runs/
+pipeline/campaigns/*/
+pipeline/spend.json
+pipeline/anthropic_usage.jsonl
+
+# video files
+*.mp4
+*.mov
+*.webm

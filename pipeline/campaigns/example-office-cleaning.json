@@ -1,0 +1,40 @@
+{
+ "slug": "leeds-office-cleaning",
+ "brand": "demo-cleaning",
+ "product": "office-cleaning",
+ "niche": "office and commercial cleaning",
+ "keywords": [
+  "office cleaning",
+  "commercial cleaning"
+ ],
+ "country": "GB",
+ "platform": "meta",
+ "objective": "leads",
+ "apify_cap_usd": 0.6,
+ "drafts": 2,
+ "max_seconds": 90,
+ "city": "Leeds",
+ "per_keyword": 20,
+ "watch": 24,
+ "min_seconds": 8,
+ "max_remake_seconds": 60,
+ "ad_wanted": {
+  "format": "vertical 9:16 for Facebook and Instagram feed and Reels",
+  "length": "15-30 seconds",
+  "style": "real-looking cleaners at work in modern offices, bold on-screen text on every shot, music, no talking",
+  "angle": "trust and consistency: the same vetted, insured cleaner every visit, so the office is always ready",
+  "offer": "first clean free for new office contracts",
+  "button": "Get quote"
+ },
+ "markets": [
+  "IE",
+  "US",
+  "AU",
+  "CA"
+ ],
+ "max_keywords": 14,
+ "abroad_keywords": 6,
+ "snowball_pages": 20,
+ "local_competitors": false,
+ "home_watch": 14
+}

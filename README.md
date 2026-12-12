@@ -4,6 +4,8 @@ Find the video ads that other businesses keep running in Meta's Ad Library for a
 
 > **Built on [rea-video](https://github.com/JuneYaooo/rea-video) by JuneYaooo** (Apache License 2.0, 18k+ stars on GitHub), the open-source tool that reverse-engineers a video shot by shot. This repo uses it unmodified and builds the ad research and remake workflow on top. See [Credit](#credit-and-licence).
 
+**[Watch the walkthrough (2:52)](https://youtu.be/pBXOF3JSdCw)**
+
 **Read the full guide first: [guide/Ad-Research-Setup-Guide.pdf](guide/Ad-Research-Setup-Guide.pdf).** It covers how it works, accounts and keys, costs, setup, your first campaign, where to change things and the known limits.
 
 ## What it does
